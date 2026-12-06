@@ -412,17 +412,17 @@ function rendre(changement) {
   ["deco_1", "deco_2", "deco_3"].forEach((k, i) => {
     if (!grandes.length) return;
     const t = grandes[i % grandes.length];
-    placer("deco-" + t, k, (g, s) => decoDans(g, t, 24 * s, 15 * s), true);
+    placer("deco-" + t, k, (g, s) => decoDans(g, t, 21.5 * s, 13 * s), true);
   });
   const petite = E.decos.includes("etoiles") ? "etoiles" : (E.decos.includes("coeurs") ? "coeurs" : null);
-  if (petite) ["etoile_1", "etoile_2", "etoile_3"].forEach(k => placer("deco-" + petite, k, (g, s) => decoDans(g, petite, 9 * s, 9 * s), true));
+  if (petite) ["etoile_1", "etoile_2", "etoile_3"].forEach(k => placer("deco-" + petite, k, (g, s) => decoDans(g, petite, 7.5 * s, 7.5 * s), true));
 
   const [an, mo, jo] = (E.date || "2027-01-01").split("-");
   if (E.pieces.includes("calendrier")) placer("calendrier", "calendrier", g => calendrier(g, `${jo}.${mo}.`, an));
   if (E.pieces.includes("reveil")) placer("reveil", "reveil", g => reveil(g, E.heure || "00:00"));
   if (E.pieces.includes("poids")) placer("poids", "poids", g => poids(g, `${E.poids || 0} g`));
   if (E.pieces.includes("regle")) placer("regle", "regle", g => regle(g, `${E.taille || 0} cm`, 44));
-  placer("animal", "animal", (g, s) => { const d = DESSINS.animaux[E.animal]; ajusterDessin(dessin(g, d), d, 50 * s, 50 * s); }, true);
+  placer("animal", "animal", (g, s) => { const d = DESSINS.animaux[E.animal]; ajusterDessin(dessin(g, d), d, 45 * s, 45 * s); }, true);
 
   // Prénom : centré, posé à 6 mm du bas, comme à l'impression
   const pol = POLICES.find(p => p.id === E.police) || POLICES[0];
