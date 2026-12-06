@@ -14,8 +14,6 @@
 @font-face{font-family:'Courgette';src:url(polices/Courgette-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Kaushan Script';src:url(polices/KaushanScript-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Fredoka';src:url(polices/Fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap}
-@font-face{font-family:'Alfa Slab One';src:url(polices/AlfaSlabOne-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Lilita One';src:url(polices/LilitaOne-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Poppins';src:url(polices/Poppins-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
 @font-face{font-family:'Poppins';src:url(polices/Poppins-ExtraBold.woff2) format('woff2');font-weight:800;font-display:swap}
 :root{
@@ -216,7 +214,7 @@ input:focus{border-color:var(--accent)}
         <div class="recap" id="recap"></div>
       </div>
       <div class="carte">
-        <p class="aide" style="margin:0">Aperçu indicatif : la disposition exacte des pièces est ajustée à la main avant l'impression, puis envoyée pour validation.</p>
+        <p class="aide" style="margin:0">Cet aperçu montre la vraie forme de la lettre et la vraie place des pièces. Les couleurs à l&apos;écran peuvent légèrement différer du fil réel.</p>
       </div>
     </section>
   </main>
@@ -270,23 +268,19 @@ const POLICES = [
   {id:"Kaushan Script", nom:"Pinceau", css:"'Kaushan Script'", w:400},
   {id:"Fredoka", nom:"Droite", css:"'Fredoka'", w:700}
 ];
-const LETTRES = [
-  {id:"Alfa Slab One", nom:"Classique", css:"'Alfa Slab One'", w:400},
-  {id:"Fredoka", nom:"Arrondie", css:"'Fredoka'", w:700},
-  {id:"Lilita One", nom:"Ludique", css:"'Lilita One'", w:400},
-  {id:"Poppins", nom:"Moderne", css:"'Poppins'", w:800}
-];
+const LETTRES = [{id:"classique", nom:"Classique"}, {id:"arrondie", nom:"Arrondie"}];
 const STYLES = [{id:"plein", nom:"Lettres pleines"}, {id:"contour", nom:"Avec contour"}];
 const PIECES = [{id:"calendrier", nom:"📅 Date"}, {id:"reveil", nom:"⏰ Heure"}, {id:"poids", nom:"👣 Poids"}, {id:"regle", nom:"📏 Taille"}];
 
 /* ---------- État ---------- */
 const DEFAUT = {prenom:"Robin", date:"2027-03-14", heure:"08:15", poids:"3420", taille:"50",
   animal:"ourson", decos:["nuages","etoiles"], palette:"nounours", couleurs:{...PALETTES[0].c},
-  police:"Pacifico", lettre:"Alfa Slab One", style:"plein", pieces:["calendrier","reveil","poids","regle"], role:"base"};
+  police:"Pacifico", lettre:"classique", style:"plein", pieces:["calendrier","reveil","poids","regle"], role:"base"};
 let E = structuredClone(DEFAUT);
 try {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h) Object.assign(E, JSON.parse(h));
+  if (!["classique", "arrondie"].includes(E.lettre)) E.lettre = "classique";
 } catch (e) {}
 
 /* ---------- Outils SVG ---------- */
@@ -364,22 +358,26 @@ function deco(p, type, sens) {
   return g;
 }
 
-/* ---------- Mise en page ---------- */
-// positions relatives à la boîte de la lettre (fx, fy) ; dimensions de la lettre : W x 200
-function disposition(W) {
-  const large = W >= 118;
-  if (large) return {
-    calendrier:[.22,.14,0,.82], reveil:[.56,.12,0,.8], animal:[.8,.42,0,.0], poids:[.24,.5,0,.8], regle:[.78,.66,-68,44],
-    decos:[[.14,.33,1],[.6,.5,-1],[.88,.08,1],[.42,.36,1],[.14,.63,-1],[.95,.3,1]]
-  };
-  return {
-    calendrier:[.05,.1,0,.8], reveil:[.95,.1,0,.78], animal:[.98,.42,0,0], poids:[-.02,.44,0,.8], regle:[.5,.64,-90,44],
-    decos:[[.5,.27,1],[-.05,.66,-1],[1.05,.66,1],[.5,.03,1],[0,.28,-1],[1.02,.26,1]]
-  };
+/* ---------- Rendu (mêmes formes et mêmes emplacements que pour l'impression) ---------- */
+const GRANDES = ["nuages", "bulles", "coeurs"];
+function initiale() {
+  return ((E.prenom.trim()[0] || "A").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z]/, "A"));
 }
-const ORDRE_DECO = {nuages:[0,1,4], etoiles:[2,3,5], bulles:[1,4,5], coeurs:[3,0,2]};
+function lettreData() {
+  const st = DESSINS.lettres[E.lettre] ? E.lettre : "classique";
+  return DESSINS.lettres[st][initiale()] || DESSINS.lettres[st].A;
+}
+function ajusterDessin(g, d, l, h) {          // centre et met un dessin dans une boîte l x h
+  const k = Math.min(l / d.box[2], h / d.box[3]);
+  g.setAttribute("transform", `scale(${k}) translate(${-(d.box[0] + d.box[2] / 2)},${-(d.box[1] + d.box[3] / 2)})`);
+}
+function decoDans(p, type, l, h) {
+  if (type === "coeurs") { const k = Math.min(l / 12.8, h / 11); el("path", {d: coeurPath(k), fill: col("c2"), transform:`translate(0,${0.8*k})`}, p); return; }
+  if (type === "etoiles") { const d = DESSINS.deco.etoile; ajusterDessin(dessin(p, d), d, l, h); return; }
+  const d = DESSINS.deco[type === "nuages" ? "nuage" : "bulles"];
+  ajusterDessin(dessin(p, d), d, l, h);
+}
 
-let dernier = null;
 function rendre(changement) {
   const svg = $("#svg");
   svg.innerHTML = "";
@@ -390,85 +388,74 @@ function rendre(changement) {
   el("feDropShadow", {dx:"3", dy:"6", stdDeviation:"6", "flood-color":"#3b2414", "flood-opacity":"0.22"}, f2);
 
   const racine = el("g", {}, svg);
-  const lt = LETTRES.find(l => l.id === E.lettre) || LETTRES[0];
-  const init = (E.prenom.trim()[0] || "A").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+  const LD = lettreData(), W = LD.W, H = LD.H, P = LD.places;
+  const Y = y => H - y;
 
-  // Lettre : mesurée puis mise à l'échelle à 200 de haut
-  const gL = el("g", {"data-k":"lettre"}, racine);
-  const mesure = texte(gL, init, 0, 0, 100, lt.css, lt.w, col("base"), {"dominant-baseline":"alphabetic", "text-anchor":"start"});
-  let bb = mesure.getBBox();
-  gL.removeChild(mesure);
-  if (!bb.height) bb = {x:0, y:-72, width:60, height:72};
-  const k = 200 / bb.height, W = bb.width * k;
-  const tf = `translate(${-bb.x * k},${-bb.y * k}) scale(${k})`;
+  // Grande lettre avec un effet d'épaisseur
   const base = col("base");
-  const ep = el("g", {transform: tf, filter:"url(#ombre2)"}, gL);
-  for (let i = 7; i >= 1; i--) {
-    texte(ep, init, i * .045, i * .055, 100, lt.css, lt.w, assombrir(base, .80), {"dominant-baseline":"alphabetic", "text-anchor":"start",
-      stroke: assombrir(base, .80), "stroke-width": 3.2, "stroke-linejoin":"round"});
-  }
-  const face = el("g", {transform: tf}, gL);
-  texte(face, init, 0, 0, 100, lt.css, lt.w, base, {"dominant-baseline":"alphabetic", "text-anchor":"start",
-    stroke: base, "stroke-width": 3.2, "stroke-linejoin":"round"});
+  const gL = el("g", {"data-k":"lettre"}, racine);
+  const ep = el("g", {filter:"url(#ombre2)"}, gL);
+  for (let i = 8; i >= 1; i--) el("path", {d: LD.d, fill: assombrir(base, .8), "fill-rule":"evenodd", transform:`translate(${i*.45},${i*.6})`}, ep);
+  el("path", {d: LD.d, fill: base, "fill-rule":"evenodd"}, gL);
 
-  const L = disposition(W);
-  const pos = (fx, fy) => [fx * W, fy * 200];
-  const piece = (cle, fn) => {
+  const placer = (cle, slot, fn, tf) => {
+    if (!P[slot]) return;
+    const [x, y, r, s] = P[slot];
     const g = el("g", {"data-k": cle, filter:"url(#ombre)"}, racine);
-    fn(g);
-    return g;
+    const inner = el("g", {}, g);
+    fn(inner, s);
+    g.setAttribute("transform", `translate(${x},${Y(y)}) rotate(${-r})` + (tf ? "" : ` scale(${s})`));
   };
 
-  // Décors (sous les autres pièces)
-  const places = new Set();
-  E.decos.forEach(d => ORDRE_DECO[d].forEach(i => {
-    if (places.has(i)) return;
-    places.add(i);
-    const [fx, fy, s] = L.decos[i];
-    const [x, y] = pos(fx, fy);
-    const def = DECOS.find(x => x.id === d);
-    piece("deco-" + d, g => { const gg = deco(g, def.dessin, s); g.setAttribute("transform", `translate(${x},${y})`); });
-  }));
+  // Décors
+  const grandes = E.decos.filter(d => GRANDES.includes(d));
+  ["deco_1", "deco_2", "deco_3"].forEach((k, i) => {
+    if (!grandes.length) return;
+    const t = grandes[i % grandes.length];
+    placer("deco-" + t, k, (g, s) => decoDans(g, t, 24 * s, 15 * s), true);
+  });
+  const petite = E.decos.includes("etoiles") ? "etoiles" : (E.decos.includes("coeurs") ? "coeurs" : null);
+  if (petite) ["etoile_1", "etoile_2", "etoile_3"].forEach(k => placer("deco-" + petite, k, (g, s) => decoDans(g, petite, 9 * s, 9 * s), true));
 
-  const [dj, dm, da] = (E.date || "2027-01-01").split("-");
-  if (E.pieces.includes("calendrier")) { const [fx, fy, r, s] = L.calendrier; const [x, y] = pos(fx, fy);
-    piece("calendrier", g => { calendrier(g, `${da}.${dm}.`, dj); g.setAttribute("transform", `translate(${x},${y}) scale(${s})`); }); }
-  if (E.pieces.includes("reveil")) { const [fx, fy, r, s] = L.reveil; const [x, y] = pos(fx, fy);
-    piece("reveil", g => { reveil(g, E.heure || "00:00"); g.setAttribute("transform", `translate(${x},${y}) scale(${s})`); }); }
-  if (E.pieces.includes("poids")) { const [fx, fy, r, s] = L.poids; const [x, y] = pos(fx, fy);
-    piece("poids", g => { poids(g, `${E.poids || 0} g`); g.setAttribute("transform", `translate(${x},${y}) scale(${s})`); }); }
-  if (E.pieces.includes("regle")) { const [fx, fy, r, Lg] = L.regle; const [x, y] = pos(fx, fy);
-    piece("regle", g => { regle(g, `${E.taille || 0} cm`, Lg); g.setAttribute("transform", `translate(${x},${y}) rotate(${r})`); }); }
+  const [an, mo, jo] = (E.date || "2027-01-01").split("-");
+  if (E.pieces.includes("calendrier")) placer("calendrier", "calendrier", g => calendrier(g, `${jo}.${mo}.`, an));
+  if (E.pieces.includes("reveil")) placer("reveil", "reveil", g => reveil(g, E.heure || "00:00"));
+  if (E.pieces.includes("poids")) placer("poids", "poids", g => poids(g, `${E.poids || 0} g`));
+  if (E.pieces.includes("regle")) placer("regle", "regle", g => regle(g, `${E.taille || 0} cm`, 44));
+  placer("animal", "animal", (g, s) => { const d = DESSINS.animaux[E.animal]; ajusterDessin(dessin(g, d), d, 50 * s, 50 * s); }, true);
 
-  // Animal
-  { const [fx, fy] = L.animal; const [x, y] = pos(fx, fy);
-    const d = DESSINS.animaux[E.animal];
-    const s = 46 / Math.max(d.box[2], d.box[3]) * (E.animal === "baleine" ? 1.25 : 1.15);
-    piece("animal", g => { dessin(g, d); g.setAttribute("transform", `translate(${x},${y}) scale(${s}) translate(${-(d.box[0] + d.box[2]/2)},${-(d.box[1] + d.box[3]/2)})`); }); }
-
-  // Prénom
+  // Prénom : centré, posé à 6 mm du bas, comme à l'impression
   const pol = POLICES.find(p => p.id === E.police) || POLICES[0];
   const nom = E.prenom.trim() || "Prénom";
   const gN = el("g", {"data-k":"prenom", filter:"url(#ombre)"}, racine);
-  const t0 = texte(gN, nom, 0, 0, 40, pol.css, pol.w, col("c1"));
-  const b0 = t0.getBBox();
-  gN.removeChild(t0);
-  const maxL = Math.max(W * 1.2, 170), maxH = 66;
-  const ts = Math.min(maxL / (b0.width || 1), maxH / (b0.height || 1)) * 40;
-  const cx = W / 2, cy = 200 - 36;
-  const attrs = {"stroke-linejoin":"round", "paint-order":"stroke"};
+  const inner = el("g", {}, gN);
+  const attrs = {"stroke-linejoin":"round", "paint-order":"stroke", "dominant-baseline":"alphabetic"};
   if (E.style === "contour") {
-    texte(gN, nom, cx, cy, ts, pol.css, pol.w, col("c1"), {...attrs, stroke: col("c1"), "stroke-width": 7});
-    texte(gN, nom, cx, cy, ts, pol.css, pol.w, col("c3"), {...attrs, stroke: col("c3"), "stroke-width": .6});
+    texte(inner, nom, 0, 0, 40, pol.css, pol.w, col("c1"), {...attrs, stroke: col("c1"), "stroke-width": 4.5});
+    texte(inner, nom, 0, 0, 40, pol.css, pol.w, col("c3"), {...attrs});
   } else {
-    texte(gN, nom, cx, cy, ts, pol.css, pol.w, col("c1"), {...attrs, stroke: col("c1"), "stroke-width": 1.6});
+    texte(inner, nom, 0, 0, 40, pol.css, pol.w, col("c1"), {...attrs, stroke: col("c1"), "stroke-width": .8});
   }
+  // mesure de l'encre réelle des lettres (et non de la hauteur de ligne de la police)
+  const cv = (rendre.cv ||= document.createElement("canvas").getContext("2d"));
+  cv.font = `${pol.w} 40px ${pol.css}`;
+  const mt = cv.measureText(nom);
+  const marge = E.style === "contour" ? 2.25 : .4;
+  const gauche = -mt.actualBoundingBoxLeft - marge, droite = mt.actualBoundingBoxRight + marge;
+  const haut = -mt.actualBoundingBoxAscent - marge, bas = mt.actualBoundingBoxDescent + marge;
+  // le texte est ancré au centre : décalage de la mesure (ancre gauche) vers le centre
+  const dx = -mt.width / 2;
+  const maxL = Math.min(Math.max(W * 1.2, 140), 180), maxH = 62;
+  const kN = Math.min(maxL / (droite - gauche), maxH / (bas - haut));
+  gN.setAttribute("transform", `translate(${W/2 - (dx + (gauche + droite) / 2) * kN},${Y(6) - bas * kN}) scale(${kN})`);
 
   // Cadrage
   const tout = racine.getBBox();
   const m = 10;
   svg.setAttribute("viewBox", `${tout.x - m} ${tout.y - m} ${tout.width + 2*m} ${tout.height + 2*m}`);
   $("#taille-info").textContent = `≈ ${Math.round(tout.height / 10)} × ${Math.round(tout.width / 10)} cm`;
+  const manque = ["calendrier", "reveil", "poids", "regle"].filter(k => E.pieces.includes(k) && !P[k]);
+  if (manque.length) $("#taille-info").textContent += " · pas de place ici pour : " + manque.map(k => PIECES.find(p => p.id === k).nom.slice(2).trim()).join(", ");
 
   if (changement) svg.querySelectorAll(`[data-k^="${changement}"]`).forEach(n => {
     n.classList.add("pop");
@@ -574,9 +561,9 @@ function construireControles() {
   const nom = (E.prenom.trim() || "Prénom");
   choixUnique("#choix-police", POLICES, "police", {classe:"tuile police",
     html: p => `<span style="font-family:${p.css};font-weight:${p.w}">${nom}</span><small>${p.nom}</small>`, k:"prenom"});
-  const init = (nom[0] || "A").toUpperCase();
+  const init = initiale();
   choixUnique("#choix-lettre", LETTRES, "lettre", {classe:"tuile police",
-    html: l => `<span class="grand" style="font-family:${l.css};font-weight:${l.w}">${init}</span><small>${l.nom}</small>`, k:"lettre"});
+    html: l => { const L = DESSINS.lettres[l.id][init]; return `<svg viewBox="-10 -10 ${L.W + 20} ${L.H + 20}" style="height:64px"><path d="${L.d}" fill="${col("base")}" fill-rule="evenodd"/></svg><small>${l.nom}</small>`; }, k:"lettre"});
 }
 
 function lier(id, cle, k) {
@@ -594,7 +581,7 @@ function infosCommande() {
   return {
     lettre: (E.prenom.trim()[0] || "").toUpperCase(), prenom: E.prenom.trim(), date: [`${j}.${m}.`, a], heure: E.heure,
     poids: `${E.poids} g`, taille: `${E.taille} cm`, theme: E.animal, decos: E.decos, pieces: E.pieces,
-    style_prenom: E.style, police_prenom: pol ? pol.id : E.police, police_lettre: lt ? lt.id : E.lettre,
+    style_prenom: E.style, police_prenom: pol ? pol.id : E.police, forme_lettre: lt ? lt.id : "classique",
     couleurs: {...E.couleurs}
   };
 }
@@ -605,7 +592,7 @@ function majRecap() {
   $("#recap").innerHTML = `<b>${c.prenom || "—"}</b>, lettre <b>${c.lettre}</b><br>
     Né(e) le <b>${c.date.join("")}</b> à <b>${c.heure}</b><br>${c.poids} · ${c.taille}<br>
     Animal : <b>${an ? an.nom : ""}</b><br>Décor : ${E.decos.map(d => DECOS.find(x => x.id === d).nom).join(", ") || "aucun"}<br>
-    Couleurs : ${coul}<br>Écriture : ${(POLICES.find(p => p.id === E.police) || {}).nom} · Lettre ${(LETTRES.find(l => l.id === E.lettre) || {}).nom}`;
+    Couleurs : ${coul}<br>Écriture : ${(POLICES.find(p => p.id === E.police) || {}).nom} · Lettre ${(LETTRES.find(l => l.id === E.lettre) || {nom:"Classique"}).nom}`;
 }
 function toast(t) { const n = $("#toast"); n.textContent = t; n.classList.add("vu"); setTimeout(() => n.classList.remove("vu"), 2200); }
 async function copier(t) {
@@ -631,7 +618,7 @@ lier("#prenom", "prenom", "prenom"); lier("#date", "date", "calendrier"); lier("
 lier("#poids", "poids", "poids"); lier("#taille", "taille", "regle");
 construireControles();
 rendre();
-const polices = [...POLICES, ...LETTRES].map(p => `${p.w} 40px ${p.css}`).concat(["800 20px 'Poppins'", "700 20px 'Nunito'"]);
+const polices = [...POLICES].map(p => `${p.w} 40px ${p.css}`).concat(["800 20px 'Poppins'", "700 20px 'Nunito'"]);
 Promise.all(polices.map(p => document.fonts.load(p).catch(() => null))).then(() => { construireControles(); rendre(); });
 </script>
 </body>
