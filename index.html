@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lettre de naissance personnalisée</title>
+<meta name="description" content="Créez votre lettre de naissance imprimée en 3D : prénom, date, heure, poids, taille, animal, couleurs.">
+<meta name="theme-color" content="#FBF6F0">
+<style>
+@font-face{font-family:'Nunito';src:url(polices/Nunito.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Pacifico';src:url(polices/Pacifico-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Lobster';src:url(polices/Lobster-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Dancing Script';src:url(polices/DancingScript.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Courgette';src:url(polices/Courgette-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Kaushan Script';src:url(polices/KaushanScript-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Fredoka';src:url(polices/Fredoka.woff2) format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:'Alfa Slab One';src:url(polices/AlfaSlabOne-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Lilita One';src:url(polices/LilitaOne-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Poppins';src:url(polices/Poppins-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Poppins';src:url(polices/Poppins-ExtraBold.woff2) format('woff2');font-weight:800;font-display:swap}
+:root{
+  --bg:#FBF6F0; --card:#FFFFFF; --ink:#3B2F2A; --muted:#8A7B72; --line:#EDE3D9;
+  --accent:#C9785B; --accent-soft:#F6E4DB; --radius:18px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif}
+body{min-height:100dvh}
+.app{max-width:560px;margin:0 auto;padding-bottom:calc(96px + var(--safe-b))}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
+header h1{font-size:17px;font-weight:800;margin:0;letter-spacing:.2px}
+header h1 span{color:var(--accent)}
+.badge{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);padding:5px 10px;border-radius:99px}
+
+/* Aperçu */
+.apercu{position:sticky;top:0;z-index:5;padding:6px 12px 10px;background:linear-gradient(var(--bg) 85%,rgba(251,246,240,0))}
+.scene{position:relative;height:min(46vh,430px);border-radius:24px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 20%,#FFFFFF 0%,#F3ECE4 70%,#EADFD3 100%);
+  box-shadow:0 10px 30px rgba(80,50,30,.10), inset 0 0 0 1px rgba(0,0,0,.03)}
+.scene svg{width:100%;height:100%;display:block}
+.scene .info{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:var(--muted);background:rgba(255,255,255,.8);padding:4px 9px;border-radius:99px;backdrop-filter:blur(4px)}
+.scene .zoom{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}
+.scene .zoom button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;color:var(--ink);cursor:pointer}
+
+/* Onglets */
+.onglets{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none;position:sticky;top:calc(min(46vh,430px) + 16px);z-index:4;background:var(--bg)}
+.onglets::-webkit-scrollbar{display:none}
+.onglet{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Nunito;padding:9px 15px;border-radius:99px;cursor:pointer;transition:all .2s}
+.onglet[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.panneau{display:none;padding:2px 14px 10px;animation:entree .25s ease}
+.panneau.actif{display:block}
+@keyframes entree{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.carte h3{margin:0 0 10px;font-size:14px;font-weight:800}
+.carte p.aide{margin:-4px 0 10px;font-size:12.5px;color:var(--muted)}
+label.champ{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 6px}
+input[type=text],input[type=date],input[type=time],input[type=number]{width:100%;font:700 17px Nunito;color:var(--ink);background:#FDFBF8;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;transition:border .2s}
+input:focus{border-color:var(--accent)}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.unite{position:relative}
+.unite span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;font-size:14px;pointer-events:none}
+
+/* Choix en tuiles */
+.tuiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tuile{border:2px solid var(--line);background:#FDFBF8;border-radius:16px;padding:10px 8px 8px;cursor:pointer;text-align:center;font:700 13.5px Nunito;color:var(--ink);transition:transform .15s,border-color .2s,background .2s}
+.tuile:active{transform:scale(.97)}
+.tuile[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tuile svg{width:100%;height:72px;display:block;margin-bottom:4px}
+.tuile .grand{font-size:28px;line-height:46px;display:block}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puce{border:1.5px solid var(--line);background:#FDFBF8;border-radius:99px;padding:9px 14px;font:700 14px Nunito;color:var(--ink);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.puce[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+
+/* Couleurs */
+.palette{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:#FDFBF8;border-radius:16px;padding:10px 12px;cursor:pointer;margin-bottom:8px;width:100%;font:700 14px Nunito;color:var(--ink);text-align:left}
+.palette[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.pastilles{display:flex}
+.pastilles i{width:24px;height:24px;border-radius:50%;border:2px solid #fff;margin-left:-6px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.pastilles i:first-child{margin-left:0}
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.role{border:2px solid var(--line);border-radius:14px;padding:8px 4px;text-align:center;font:700 11.5px Nunito;color:var(--ink);background:#FDFBF8;cursor:pointer}
+.role[aria-pressed="true"]{border-color:var(--ink)}
+.role i{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.nuancier{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.nuance{aspect-ratio:1;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:transform .15s}
+.nuance[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--ink);transform:scale(1.06)}
+
+/* Police */
+.police{font-size:22px;line-height:1.1;padding:12px 8px}
+.police small{display:block;font:600 11px Nunito;color:var(--muted);margin-top:4px}
+
+/* Barre du bas */
+.barre{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 14px calc(10px + var(--safe-b));background:rgba(251,246,240,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.barre .in{max-width:560px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:16px;padding:15px 14px;font:800 15.5px Nunito;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.btn.principal{background:var(--ink);color:#fff}
+.btn.second{background:var(--card);color:var(--ink);border:1.5px solid var(--line);flex:0 0 auto}
+.recap{font-size:14px;line-height:1.55}
+.recap b{font-weight:800}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font:700 13.5px Nunito;transition:all .3s;z-index:20;pointer-events:none}
+.toast.vu{opacity:1;transform:translateX(-50%)}
+
+/* Animations de l'aperçu */
+#svg *{transition:fill .35s ease, stroke .35s ease}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{opacity:.2}60%{opacity:1}100%{opacity:1}}
+.rebond{transform-box:fill-box;transform-origin:center;animation:rebond .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rebond{0%{transform:scale(.6)}100%{transform:scale(1)}}
+
+@media (min-width:900px){
+  .app{max-width:1100px;display:grid;grid-template-columns:1.1fr 1fr;gap:10px 24px;padding:0 24px 110px}
+  header{grid-column:1/-1}
+  .apercu{grid-row:2/5;align-self:start;top:12px}
+  .scene{height:min(78vh,720px)}
+  .onglets{position:static}
+  .tuiles{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Lettre de <span>naissance</span></h1>
+    <span class="badge">Imprimée en 3D</span>
+  </header>
+
+  <section class="apercu" aria-label="Aperçu">
+    <div class="scene">
+      <svg id="svg" viewBox="-40 -40 260 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Aperçu de la lettre personnalisée"></svg>
+      <span class="info" id="taille-info">≈ 20 cm de haut</span>
+    </div>
+  </section>
+
+  <nav class="onglets" role="tablist" aria-label="Personnalisation">
+    <button class="onglet" role="tab" aria-selected="true" data-p="p-prenom">Prénom</button>
+    <button class="onglet" role="tab" aria-selected="false" data-p="p-infos">Naissance</button>
+    <button class="onglet" role="tab" aria-selected="false" data-p="p-animal">Animal</button>
+    <button class="onglet" role="tab" aria-selected="false" data-p="p-deco">Décor</button>
+    <button class="onglet" role="tab" aria-selected="false" data-p="p-couleurs">Couleurs</button>
+    <button class="onglet" role="tab" aria-selected="false" data-p="p-polices">Écriture</button>
+    <button class="onglet" role="tab" aria-selected="false" data-p="p-recap">Récap</button>
+  </nav>
+
+  <main>
+    <section class="panneau actif" id="p-prenom">
+      <div class="carte">
+        <h3>Le prénom</h3>
+        <input type="text" id="prenom" maxlength="12" autocomplete="off" placeholder="Prénom" value="Robin">
+        <p class="aide" style="margin:8px 0 0">La grande lettre est l'initiale du prénom.</p>
+      </div>
+      <div class="carte">
+        <h3>Style du prénom</h3>
+        <div class="puces" id="choix-style"></div>
+      </div>
+    </section>
+
+    <section class="panneau" id="p-infos">
+      <div class="carte">
+        <h3>Les infos de naissance</h3>
+        <div class="grille2">
+          <div><label class="champ" for="date">Date</label><input type="date" id="date" value="2027-03-14"></div>
+          <div><label class="champ" for="heure">Heure</label><input type="time" id="heure" value="08:15"></div>
+          <div><label class="champ" for="poids">Poids</label><div class="unite"><input type="number" id="poids" inputmode="numeric" value="3420" min="300" max="7000"><span>g</span></div></div>
+          <div><label class="champ" for="taille">Taille</label><div class="unite"><input type="number" id="taille" inputmode="numeric" value="50" min="20" max="70"><span>cm</span></div></div>
+        </div>
+      </div>
+      <div class="carte">
+        <h3>Pièces affichées</h3>
+        <div class="puces" id="choix-pieces"></div>
+      </div>
+    </section>
+
+    <section class="panneau" id="p-animal">
+      <div class="carte">
+        <h3>Choisis l'animal</h3>
+        <div class="tuiles" id="choix-animal"></div>
+      </div>
+    </section>
+
+    <section class="panneau" id="p-deco">
+      <div class="carte">
+        <h3>Petits décors</h3>
+        <p class="aide">Touche pour ajouter ou retirer.</p>
+        <div class="tuiles" id="choix-deco"></div>
+      </div>
+    </section>
+
+    <section class="panneau" id="p-couleurs">
+      <div class="carte">
+        <h3>Ambiances</h3>
+        <div id="choix-palette"></div>
+      </div>
+      <div class="carte">
+        <h3>Ou compose ta palette</h3>
+        <p class="aide">Choisis une partie, puis une couleur de fil.</p>
+        <div class="roles" id="choix-role"></div>
+        <div class="nuancier" id="nuancier"></div>
+      </div>
+    </section>
+
+    <section class="panneau" id="p-polices">
+      <div class="carte">
+        <h3>Écriture du prénom</h3>
+        <div class="tuiles" id="choix-police"></div>
+      </div>
+      <div class="carte">
+        <h3>Forme de la grande lettre</h3>
+        <div class="tuiles" id="choix-lettre"></div>
+      </div>
+    </section>
+
+    <section class="panneau" id="p-recap">
+      <div class="carte">
+        <h3>Ta lettre</h3>
+        <div class="recap" id="recap"></div>
+      </div>
+      <div class="carte">
+        <p class="aide" style="margin:0">Aperçu indicatif : la disposition exacte des pièces est ajustée à la main avant l'impression, puis envoyée pour validation.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="barre"><div class="in">
+  <button class="btn second" id="btn-partager" aria-label="Copier le lien">🔗</button>
+  <button class="btn principal" id="btn-commander">Envoyer ma demande</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="dessins.js"></script>
+<script>
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const $ = s => document.querySelector(s);
+
+/* ---------- Catalogue ---------- */
+const FILS = {
+  blanc:"#FBFAF6", creme:"#F3E6CF", beige:"#D9B48F", caramel:"#B98256", brun:"#6B4A35", chocolat:"#4A3328",
+  rose_pale:"#F4CFCB", rose:"#E58FA0", rouge:"#D2423A", corail:"#EE8B6A", moutarde:"#E2B44A", jaune:"#F5D35B",
+  sauge:"#A9BFA2", vert:"#5E7F5A", bleu_ciel:"#A9D3EE", bleu_clair:"#86BFE6", bleu_marine:"#22395E", gris_bleu:"#A9B8C6",
+  lavande:"#BFB2DE", gris:"#9AA0A6", anthracite:"#4A4F5C", noir:"#2A2A2E", menthe:"#A7DCCB", peche:"#F6C3A1"
+};
+const NOMS_FILS = {blanc:"Blanc", creme:"Crème", beige:"Beige", caramel:"Caramel", brun:"Brun", chocolat:"Chocolat",
+  rose_pale:"Rose pâle", rose:"Rose", rouge:"Rouge", corail:"Corail", moutarde:"Moutarde", jaune:"Jaune", sauge:"Sauge",
+  vert:"Vert", bleu_ciel:"Bleu ciel", bleu_clair:"Bleu clair", bleu_marine:"Bleu marine", gris_bleu:"Gris bleu",
+  lavande:"Lavande", gris:"Gris", anthracite:"Anthracite", noir:"Noir", menthe:"Menthe", peche:"Pêche"};
+const PALETTES = [
+  {id:"nounours", nom:"Douceur nounours", c:{base:"beige", c1:"blanc", c2:"rouge", c3:"brun"}},
+  {id:"ocean", nom:"Océan", c:{base:"beige", c1:"blanc", c2:"bleu_clair", c3:"bleu_marine"}},
+  {id:"poudre", nom:"Rose poudré", c:{base:"rose_pale", c1:"blanc", c2:"rose", c3:"caramel"}},
+  {id:"sauge", nom:"Jardin sauge", c:{base:"sauge", c1:"creme", c2:"moutarde", c3:"vert"}},
+  {id:"nuage", nom:"Petit nuage", c:{base:"creme", c1:"blanc", c2:"gris_bleu", c3:"anthracite"}},
+  {id:"lavande", nom:"Lavande", c:{base:"lavande", c1:"blanc", c2:"jaune", c3:"anthracite"}}
+];
+const ROLES = [{id:"base", nom:"Lettre"}, {id:"c1", nom:"Clair"}, {id:"c2", nom:"Accent"}, {id:"c3", nom:"Foncé"}];
+const ANIMAUX = [
+  {id:"ourson", nom:"Ourson", pal:"nounours"}, {id:"baleine", nom:"Baleine", pal:"ocean"},
+  {id:"lapin", nom:"Lapin", pal:"poudre"}, {id:"elephant", nom:"Éléphant", pal:"nuage"}
+];
+const DECOS = [
+  {id:"nuages", nom:"Nuages", dessin:"nuage"}, {id:"etoiles", nom:"Étoiles", dessin:"etoile"},
+  {id:"bulles", nom:"Bulles", dessin:"bulles"}, {id:"coeurs", nom:"Cœurs", dessin:"coeur"}
+];
+const POLICES = [
+  {id:"Pacifico", nom:"Ronde", css:"'Pacifico'", w:400},
+  {id:"Lobster", nom:"Rétro", css:"'Lobster'", w:400},
+  {id:"Dancing Script", nom:"Élégante", css:"'Dancing Script'", w:700},
+  {id:"Courgette", nom:"Douce", css:"'Courgette'", w:400},
+  {id:"Kaushan Script", nom:"Pinceau", css:"'Kaushan Script'", w:400},
+  {id:"Fredoka", nom:"Droite", css:"'Fredoka'", w:700}
+];
+const LETTRES = [
+  {id:"Alfa Slab One", nom:"Classique", css:"'Alfa Slab One'", w:400},
+  {id:"Fredoka", nom:"Arrondie", css:"'Fredoka'", w:700},
+  {id:"Lilita One", nom:"Ludique", css:"'Lilita One'", w:400},
+  {id:"Poppins", nom:"Moderne", css:"'Poppins'", w:800}
+];
+const STYLES = [{id:"plein", nom:"Lettres pleines"}, {id:"contour", nom:"Avec contour"}];
+const PIECES = [{id:"calendrier", nom:"📅 Date"}, {id:"reveil", nom:"⏰ Heure"}, {id:"poids", nom:"👣 Poids"}, {id:"regle", nom:"📏 Taille"}];
+
+/* ---------- État ---------- */
+const DEFAUT = {prenom:"Robin", date:"2027-03-14", heure:"08:15", poids:"3420", taille:"50",
+  animal:"ourson", decos:["nuages","etoiles"], palette:"nounours", couleurs:{...PALETTES[0].c},
+  police:"Pacifico", lettre:"Alfa Slab One", style:"plein", pieces:["calendrier","reveil","poids","regle"], role:"base"};
+let E = structuredClone(DEFAUT);
+try {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h) Object.assign(E, JSON.parse(h));
+} catch (e) {}
+
+/* ---------- Outils SVG ---------- */
+function el(tag, attrs = {}, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+const col = r => FILS[E.couleurs[r]] || "#ccc";
+function assombrir(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = c => Math.max(0, Math.min(255, Math.round(c * k)));
+  return "#" + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map(v => v.toString(16).padStart(2, "0")).join("");
+}
+function texte(parent, s, x, y, taille, police, poids, couleur, extra = {}) {
+  const t = el("text", {x, y, "font-size": taille, "font-family": police, "font-weight": poids, fill: couleur,
+    "text-anchor": "middle", "dominant-baseline": "central", ...extra}, parent);
+  t.textContent = s;
+  return t;
+}
+function dessin(parent, d, echelle = 1) {
+  const g = el("g", {}, parent);
+  d.couches.forEach(c => el("path", {d: c.d, fill: col(c.r), "fill-rule": "evenodd", transform: `scale(${echelle})`}, g));
+  return g;
+}
+function coeurPath(s) {
+  return `M0,${2.6*s} C${-6*s},${-1.5*s} ${-3.6*s},${-6.4*s} 0,${-3.4*s} C${3.6*s},${-6.4*s} ${6*s},${-1.5*s} 0,${2.6*s}Z`;
+}
+
+/* ---------- Pièces ---------- */
+function calendrier(p, l1, l2) {
+  const g = el("g", {}, p);
+  el("rect", {x:-23, y:-21.5, width:46, height:43, rx:5, fill:col("c3")}, g);
+  [-11.5, 11.5].forEach(x => el("rect", {x:x-3.7, y:-28.7, width:7.4, height:13.4, rx:3.7, fill:col("c3")}, g));
+  [-11.5, 11.5].forEach(x => el("rect", {x:x-2.5, y:-27.5, width:5, height:11, rx:2.5, fill:col("c1")}, g));
+  el("rect", {x:-19, y:-14.5, width:38, height:2, rx:1, fill:col("c1")}, g);
+  texte(g, l1, 0, -2, 11, "Poppins", 800, col("c1"));
+  texte(g, l2, 0, 12, 11, "Poppins", 800, col("c1"));
+  return g;
+}
+function reveil(p, h) {
+  const g = el("g", {}, p);
+  [-0.72, 0.72].forEach(a => el("circle", {cx:17*Math.sin(a), cy:-17*Math.cos(a), r:7, fill:col("c1")}, g));
+  [-11.5, 11.5].forEach(x => el("rect", {x:x-2.5, y:15, width:5, height:9, rx:2, fill:col("c1")}, g));
+  el("circle", {r:20, fill:col("c1")}, g);
+  el("circle", {r:18.1, fill:"none", stroke:col("c3"), "stroke-width":1.4}, g);
+  texte(g, h, 0, -2, 10, "Poppins", 800, col("c3"));
+  el("path", {d: coeurPath(.55), transform:"translate(0,9.5)", fill:col("c3")}, g);
+  return g;
+}
+function poids(p, s) {
+  const g = el("g", {}, p);
+  el("rect", {x:-19, y:-19, width:38, height:38, rx:5, fill:col("c3")}, g);
+  el("path", {d: DESSINS.pieds, fill:col("c1"), transform:"translate(0,-4)"}, g);
+  texte(g, s, 0, 11.5, 7.2, "Poppins", 800, col("c1"));
+  return g;
+}
+function regle(p, s, L) {
+  const g = el("g", {}, p);
+  el("rect", {x:-L/2, y:-7, width:L, height:14, rx:2.5, fill:col("c1")}, g);
+  const n = Math.floor((L - 8) / 4.5) + 1, x0 = -(n - 1) * 4.5 / 2 - .5;
+  for (let i = 0; i < n; i++) el("rect", {x:x0 + i*4.5, y:-5.8, width:1, height:i % 2 ? 3.3 : 5.3, fill:col("c3")}, g);
+  texte(g, s, 0, 3, 5.6, "Poppins", 800, col("c3"));
+  return g;
+}
+function deco(p, type, sens) {
+  const g = el("g", {}, p);
+  if (type === "coeur") el("path", {d: coeurPath(1.15), fill: col("c2")}, g);
+  else {
+    const d = DESSINS.deco[type];
+    const gg = dessin(g, d);
+    if (sens < 0) gg.setAttribute("transform", "scale(-1,1)");
+  }
+  return g;
+}
+
+/* ---------- Mise en page ---------- */
+// positions relatives à la boîte de la lettre (fx, fy) ; dimensions de la lettre : W x 200
+function disposition(W) {
+  const large = W >= 118;
+  if (large) return {
+    calendrier:[.22,.14,0,.82], reveil:[.56,.12,0,.8], animal:[.8,.42,0,.0], poids:[.24,.5,0,.8], regle:[.78,.66,-68,44],
+    decos:[[.14,.33,1],[.6,.5,-1],[.88,.08,1],[.42,.36,1],[.14,.63,-1],[.95,.3,1]]
+  };
+  return {
+    calendrier:[.05,.1,0,.8], reveil:[.95,.1,0,.78], animal:[.98,.42,0,0], poids:[-.02,.44,0,.8], regle:[.5,.64,-90,44],
+    decos:[[.5,.27,1],[-.05,.66,-1],[1.05,.66,1],[.5,.03,1],[0,.28,-1],[1.02,.26,1]]
+  };
+}
+const ORDRE_DECO = {nuages:[0,1,4], etoiles:[2,3,5], bulles:[1,4,5], coeurs:[3,0,2]};
+
+let dernier = null;
+function rendre(changement) {
+  const svg = $("#svg");
+  svg.innerHTML = "";
+  const defs = el("defs", {}, svg);
+  const f = el("filter", {id:"ombre", x:"-30%", y:"-30%", width:"160%", height:"160%"}, defs);
+  el("feDropShadow", {dx:"0.9", dy:"1.4", stdDeviation:"0.9", "flood-color":"#3b2414", "flood-opacity":"0.33"}, f);
+  const f2 = el("filter", {id:"ombre2", x:"-20%", y:"-20%", width:"140%", height:"140%"}, defs);
+  el("feDropShadow", {dx:"3", dy:"6", stdDeviation:"6", "flood-color":"#3b2414", "flood-opacity":"0.22"}, f2);
+
+  const racine = el("g", {}, svg);
+  const lt = LETTRES.find(l => l.id === E.lettre) || LETTRES[0];
+  const init = (E.prenom.trim()[0] || "A").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+
+  // Lettre : mesurée puis mise à l'échelle à 200 de haut
+  const gL = el("g", {"data-k":"lettre"}, racine);
+  const mesure = texte(gL, init, 0, 0, 100, lt.css, lt.w, col("base"), {"dominant-baseline":"alphabetic", "text-anchor":"start"});
+  let bb = mesure.getBBox();
+  gL.removeChild(mesure);
+  if (!bb.height) bb = {x:0, y:-72, width:60, height:72};
+  const k = 200 / bb.height, W = bb.width * k;
+  const tf = `translate(${-bb.x * k},${-bb.y * k}) scale(${k})`;
+  const base = col("base");
+  const ep = el("g", {transform: tf, filter:"url(#ombre2)"}, gL);
+  for (let i = 7; i >= 1; i--) {
+    texte(ep, init, i * .045, i * .055, 100, lt.css, lt.w, assombrir(base, .80), {"dominant-baseline":"alphabetic", "text-anchor":"start",
+      stroke: assombrir(base, .80), "stroke-width": 3.2, "stroke-linejoin":"round"});
+  }
+  const face = el("g", {transform: tf}, gL);
+  texte(face, init, 0, 0, 100, lt.css, lt.w, base, {"dominant-baseline":"alphabetic", "text-anchor":"start",
+    stroke: base, "stroke-width": 3.2, "stroke-linejoin":"round"});
+
+  const L = disposition(W);
+  const pos = (fx, fy) => [fx * W, fy * 200];
+  const piece = (cle, fn) => {
+    const g = el("g", {"data-k": cle, filter:"url(#ombre)"}, racine);
+    fn(g);
+    return g;
+  };
+
+  // Décors (sous les autres pièces)
+  const places = new Set();
+  E.decos.forEach(d => ORDRE_DECO[d].forEach(i => {
+    if (places.has(i)) return;
+    places.add(i);
+    const [fx, fy, s] = L.decos[i];
+    const [x, y] = pos(fx, fy);
+    const def = DECOS.find(x => x.id === d);
+    piece("deco-" + d, g => { const gg = deco(g, def.dessin, s); g.setAttribute("transform", `translate(${x},${y})`); });
+  }));
+
+  const [dj, dm, da] = (E.date || "2027-01-01").split("-");
+  if (E.pieces.includes("calendrier")) { const [fx, fy, r, s] = L.calendrier; const [x, y] = pos(fx, fy);
+    piece("calendrier", g => { calendrier(g, `${da}.${dm}.`, dj); g.setAttribute("transform", `translate(${x},${y}) scale(${s})`); }); }
+  if (E.pieces.includes("reveil")) { const [fx, fy, r, s] = L.reveil; const [x, y] = pos(fx, fy);
+    piece("reveil", g => { reveil(g, E.heure || "00:00"); g.setAttribute("transform", `translate(${x},${y}) scale(${s})`); }); }
+  if (E.pieces.includes("poids")) { const [fx, fy, r, s] = L.poids; const [x, y] = pos(fx, fy);
+    piece("poids", g => { poids(g, `${E.poids || 0} g`); g.setAttribute("transform", `translate(${x},${y}) scale(${s})`); }); }
+  if (E.pieces.includes("regle")) { const [fx, fy, r, Lg] = L.regle; const [x, y] = pos(fx, fy);
+    piece("regle", g => { regle(g, `${E.taille || 0} cm`, Lg); g.setAttribute("transform", `translate(${x},${y}) rotate(${r})`); }); }
+
+  // Animal
+  { const [fx, fy] = L.animal; const [x, y] = pos(fx, fy);
+    const d = DESSINS.animaux[E.animal];
+    const s = 46 / Math.max(d.box[2], d.box[3]) * (E.animal === "baleine" ? 1.25 : 1.15);
+    piece("animal", g => { dessin(g, d); g.setAttribute("transform", `translate(${x},${y}) scale(${s}) translate(${-(d.box[0] + d.box[2]/2)},${-(d.box[1] + d.box[3]/2)})`); }); }
+
+  // Prénom
+  const pol = POLICES.find(p => p.id === E.police) || POLICES[0];
+  const nom = E.prenom.trim() || "Prénom";
+  const gN = el("g", {"data-k":"prenom", filter:"url(#ombre)"}, racine);
+  const t0 = texte(gN, nom, 0, 0, 40, pol.css, pol.w, col("c1"));
+  const b0 = t0.getBBox();
+  gN.removeChild(t0);
+  const maxL = Math.max(W * 1.2, 170), maxH = 66;
+  const ts = Math.min(maxL / (b0.width || 1), maxH / (b0.height || 1)) * 40;
+  const cx = W / 2, cy = 200 - 36;
+  const attrs = {"stroke-linejoin":"round", "paint-order":"stroke"};
+  if (E.style === "contour") {
+    texte(gN, nom, cx, cy, ts, pol.css, pol.w, col("c1"), {...attrs, stroke: col("c1"), "stroke-width": 7});
+    texte(gN, nom, cx, cy, ts, pol.css, pol.w, col("c3"), {...attrs, stroke: col("c3"), "stroke-width": .6});
+  } else {
+    texte(gN, nom, cx, cy, ts, pol.css, pol.w, col("c1"), {...attrs, stroke: col("c1"), "stroke-width": 1.6});
+  }
+
+  // Cadrage
+  const tout = racine.getBBox();
+  const m = 10;
+  svg.setAttribute("viewBox", `${tout.x - m} ${tout.y - m} ${tout.width + 2*m} ${tout.height + 2*m}`);
+  $("#taille-info").textContent = `≈ ${Math.round(tout.height / 10)} × ${Math.round(tout.width / 10)} cm`;
+
+  if (changement) svg.querySelectorAll(`[data-k^="${changement}"]`).forEach(n => {
+    n.classList.add("pop");
+    n.querySelectorAll(":scope > g").forEach(c => c.classList.add("rebond"));
+  });
+  majRecap();
+  try { history.replaceState(null, "", "#" + encodeURIComponent(JSON.stringify(E))); } catch (e) {}
+}
+
+/* ---------- Contrôles ---------- */
+function choixUnique(conteneur, items, cle, rendu, quandChange) {
+  const c = $(conteneur);
+  c.innerHTML = "";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = rendu.classe || "puce";
+    b.setAttribute("aria-pressed", E[cle] === it.id);
+    b.innerHTML = rendu.html(it);
+    b.addEventListener("click", () => {
+      E[cle] = it.id;
+      c.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      if (quandChange) quandChange(it);
+      rendre(rendu.k || cle);
+    });
+    c.appendChild(b);
+  });
+}
+function choixMultiple(conteneur, items, cle, rendu, k) {
+  const c = $(conteneur);
+  c.innerHTML = "";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = rendu.classe || "puce";
+    b.setAttribute("aria-pressed", E[cle].includes(it.id));
+    b.innerHTML = rendu.html(it);
+    b.addEventListener("click", () => {
+      const on = E[cle].includes(it.id);
+      E[cle] = on ? E[cle].filter(x => x !== it.id) : [...E[cle], it.id];
+      b.setAttribute("aria-pressed", !on);
+      rendre(k ? k(it) : it.id);
+    });
+    c.appendChild(b);
+  });
+}
+function vignette(d, pal, w = 70, h = 64) {
+  const s = Math.min((w - 8) / d.box[2], (h - 8) / d.box[3]);
+  const cx = d.box[0] + d.box[2] / 2, cy = d.box[1] + d.box[3] / 2;
+  const P = pal ? PALETTES.find(p => p.id === pal).c : E.couleurs;
+  const c2 = r => r === "base" ? (pal ? FILS[P.base] : col("base")) : FILS[P[r]];
+  const chemins = d.couches.map(c => `<path d="${c.d}" fill="${c2(c.r)}" fill-rule="evenodd"/>`).join("");
+  const fond = `<circle r="${h/2 - 2}" fill="${c2("base")}" opacity=".55"/>`;
+  return `<svg viewBox="${-w/2} ${-h/2} ${w} ${h}">${fond}<g transform="scale(${s}) translate(${-cx},${-cy})">${chemins}</g></svg>`;
+}
+function construireControles() {
+  choixUnique("#choix-style", STYLES, "style", {html: s => s.nom, k:"prenom"});
+  choixMultiple("#choix-pieces", PIECES, "pieces", {html: p => p.nom});
+  choixUnique("#choix-animal", ANIMAUX, "animal", {classe:"tuile", html: a => vignette(DESSINS.animaux[a.id], a.pal) + a.nom, k:"animal"},
+    a => { if (E.palette !== "perso") { E.palette = a.pal; E.couleurs = {...PALETTES.find(p => p.id === a.pal).c}; setTimeout(construireControles, 0); } });
+  choixMultiple("#choix-deco", DECOS, "decos", {classe:"tuile", html: d => (d.dessin === "coeur"
+      ? `<svg viewBox="-35 -32 70 64"><path d="${coeurPath(3)}" fill="${col("c2")}"/></svg>` : vignette(DESSINS.deco[d.dessin])) + d.nom},
+    d => "deco-" + d.id);
+  // Palettes
+  const cp = $("#choix-palette");
+  cp.innerHTML = "";
+  PALETTES.forEach(p => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "palette";
+    b.setAttribute("aria-pressed", E.palette === p.id);
+    b.innerHTML = `<span class="pastilles">${ROLES.map(r => `<i style="background:${FILS[p.c[r.id]]}"></i>`).join("")}</span>${p.nom}`;
+    b.addEventListener("click", () => {
+      E.palette = p.id; E.couleurs = {...p.c};
+      construireControles(); rendre("");
+    });
+    cp.appendChild(b);
+  });
+  // Rôles + nuancier
+  const cr = $("#choix-role");
+  cr.innerHTML = "";
+  ROLES.forEach(r => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "role";
+    b.setAttribute("aria-pressed", E.role === r.id);
+    b.innerHTML = `<i style="background:${col(r.id)}"></i>${r.nom}`;
+    b.addEventListener("click", () => { E.role = r.id; construireControles(); });
+    cr.appendChild(b);
+  });
+  const nu = $("#nuancier");
+  nu.innerHTML = "";
+  Object.keys(FILS).forEach(f => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "nuance"; b.style.background = FILS[f];
+    b.title = NOMS_FILS[f]; b.setAttribute("aria-label", NOMS_FILS[f]);
+    b.setAttribute("aria-pressed", E.couleurs[E.role] === f);
+    b.addEventListener("click", () => {
+      E.couleurs[E.role] = f; E.palette = "perso";
+      construireControles(); rendre("");
+    });
+    nu.appendChild(b);
+  });
+  // Polices
+  const nom = (E.prenom.trim() || "Prénom");
+  choixUnique("#choix-police", POLICES, "police", {classe:"tuile police",
+    html: p => `<span style="font-family:${p.css};font-weight:${p.w}">${nom}</span><small>${p.nom}</small>`, k:"prenom"});
+  const init = (nom[0] || "A").toUpperCase();
+  choixUnique("#choix-lettre", LETTRES, "lettre", {classe:"tuile police",
+    html: l => `<span class="grand" style="font-family:${l.css};font-weight:${l.w}">${init}</span><small>${l.nom}</small>`, k:"lettre"});
+}
+
+function lier(id, cle, k) {
+  const i = $(id);
+  i.value = E[cle];
+  i.addEventListener("input", () => { E[cle] = i.value; rendre(k); if (cle === "prenom") majPolices(); });
+}
+let tPol;
+function majPolices() { clearTimeout(tPol); tPol = setTimeout(construireControles, 250); }
+
+/* ---------- Récap & commande ---------- */
+function infosCommande() {
+  const [a, m, j] = (E.date || "").split("-");
+  const pol = POLICES.find(p => p.id === E.police), lt = LETTRES.find(l => l.id === E.lettre);
+  return {
+    lettre: (E.prenom.trim()[0] || "").toUpperCase(), prenom: E.prenom.trim(), date: [`${j}.${m}.`, a], heure: E.heure,
+    poids: `${E.poids} g`, taille: `${E.taille} cm`, theme: E.animal, decos: E.decos, pieces: E.pieces,
+    style_prenom: E.style, police_prenom: pol ? pol.id : E.police, police_lettre: lt ? lt.id : E.lettre,
+    couleurs: {...E.couleurs}
+  };
+}
+function majRecap() {
+  const c = infosCommande();
+  const coul = ROLES.map(r => `${r.nom} : ${NOMS_FILS[E.couleurs[r.id]]}`).join(" · ");
+  const an = ANIMAUX.find(a => a.id === E.animal);
+  $("#recap").innerHTML = `<b>${c.prenom || "—"}</b>, lettre <b>${c.lettre}</b><br>
+    Né(e) le <b>${c.date.join("")}</b> à <b>${c.heure}</b><br>${c.poids} · ${c.taille}<br>
+    Animal : <b>${an ? an.nom : ""}</b><br>Décor : ${E.decos.map(d => DECOS.find(x => x.id === d).nom).join(", ") || "aucun"}<br>
+    Couleurs : ${coul}<br>Écriture : ${(POLICES.find(p => p.id === E.police) || {}).nom} · Lettre ${(LETTRES.find(l => l.id === E.lettre) || {}).nom}`;
+}
+function toast(t) { const n = $("#toast"); n.textContent = t; n.classList.add("vu"); setTimeout(() => n.classList.remove("vu"), 2200); }
+async function copier(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; }
+}
+$("#btn-partager").addEventListener("click", async () => { if (await copier(location.href)) toast("Lien copié ✨"); });
+$("#btn-commander").addEventListener("click", async () => {
+  const c = infosCommande();
+  const txt = `Bonjour ! Je voudrais une lettre de naissance :\n• Prénom : ${c.prenom}\n• Date : ${c.date.join("")} à ${c.heure}\n• ${c.poids} · ${c.taille}\n• Animal : ${E.animal} · Décor : ${E.decos.join(", ") || "aucun"}\n• Couleurs : ${ROLES.map(r => NOMS_FILS[E.couleurs[r.id]]).join(", ")}\n\nMon aperçu : ${location.href}`;
+  if (navigator.share) { try { await navigator.share({title:"Ma lettre de naissance", text: txt}); return; } catch (e) {} }
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+});
+
+/* ---------- Onglets ---------- */
+document.querySelectorAll(".onglet").forEach(o => o.addEventListener("click", () => {
+  document.querySelectorAll(".onglet").forEach(x => x.setAttribute("aria-selected", x === o));
+  document.querySelectorAll(".panneau").forEach(p => p.classList.toggle("actif", p.id === o.dataset.p));
+  o.scrollIntoView({behavior:"smooth", inline:"center", block:"nearest"});
+}));
+
+/* ---------- Démarrage ---------- */
+lier("#prenom", "prenom", "prenom"); lier("#date", "date", "calendrier"); lier("#heure", "heure", "reveil");
+lier("#poids", "poids", "poids"); lier("#taille", "taille", "regle");
+construireControles();
+rendre();
+const polices = [...POLICES, ...LETTRES].map(p => `${p.w} 40px ${p.css}`).concat(["800 20px 'Poppins'", "700 20px 'Nunito'"]);
+Promise.all(polices.map(p => document.fonts.load(p).catch(() => null))).then(() => { construireControles(); rendre(); });
+</script>
+</body>
+</html>
