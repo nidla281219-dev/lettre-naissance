@@ -249,12 +249,18 @@ const PALETTES = [
   {id:"poudre", nom:"Rose poudré", c:{base:"rose_pale", c1:"blanc", c2:"rose", c3:"caramel"}},
   {id:"sauge", nom:"Jardin sauge", c:{base:"sauge", c1:"creme", c2:"moutarde", c3:"vert"}},
   {id:"nuage", nom:"Petit nuage", c:{base:"creme", c1:"blanc", c2:"gris_bleu", c3:"anthracite"}},
-  {id:"lavande", nom:"Lavande", c:{base:"lavande", c1:"blanc", c2:"jaune", c3:"anthracite"}}
+  {id:"lavande", nom:"Lavande", c:{base:"lavande", c1:"blanc", c2:"jaune", c3:"anthracite"}},
+  {id:"soleil", nom:"Petit soleil", c:{base:"beige", c1:"blanc", c2:"jaune", c3:"caramel"}},
+  {id:"savane", nom:"Savane", c:{base:"beige", c1:"creme", c2:"moutarde", c3:"brun"}},
+  {id:"voyage", nom:"Voyage", c:{base:"creme", c1:"blanc", c2:"corail", c3:"bleu_marine"}}
 ];
 const ROLES = [{id:"base", nom:"Lettre"}, {id:"c1", nom:"Clair"}, {id:"c2", nom:"Accent"}, {id:"c3", nom:"Foncé"}];
 const ANIMAUX = [
   {id:"ourson", nom:"Ourson", pal:"nounours"}, {id:"baleine", nom:"Baleine", pal:"ocean"},
-  {id:"lapin", nom:"Lapin", pal:"poudre"}, {id:"elephant", nom:"Éléphant", pal:"nuage"}
+  {id:"lapin", nom:"Lapin", pal:"poudre"}, {id:"elephant", nom:"Éléphant", pal:"nuage"},
+  {id:"canard", nom:"Canard", pal:"soleil"}, {id:"dinosaure", nom:"Dino", pal:"sauge"},
+  {id:"lion", nom:"Lion", pal:"savane"}, {id:"chat", nom:"Chat", pal:"poudre"},
+  {id:"montgolfiere", nom:"Montgolfière", pal:"voyage"}, {id:"lune", nom:"Lune", pal:"lavande"}
 ];
 const DECOS = [
   {id:"nuages", nom:"Nuages", dessin:"nuage"}, {id:"etoiles", nom:"Étoiles", dessin:"etoile"},
@@ -312,39 +318,50 @@ function coeurPath(s) {
 }
 
 /* ---------- Pièces ---------- */
+function lum(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+  return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+}
+// Texte des pièces claires : l'accent s'il se lit sur le clair, sinon le foncé (même règle que generer.py)
+function acc() {
+  const a = lum(col("c1")), b = lum(col("c2"));
+  return col((Math.max(a, b) + .05) / (Math.min(a, b) + .05) >= 1.9 ? "c2" : "c3");
+}
 function calendrier(p, l1, l2) {
-  const g = el("g", {}, p);
-  el("rect", {x:-23, y:-21.5, width:46, height:43, rx:5, fill:col("c3")}, g);
-  [-11.5, 11.5].forEach(x => el("rect", {x:x-3.7, y:-28.7, width:7.4, height:13.4, rx:3.7, fill:col("c3")}, g));
-  [-11.5, 11.5].forEach(x => el("rect", {x:x-2.5, y:-27.5, width:5, height:11, rx:2.5, fill:col("c1")}, g));
-  el("rect", {x:-19, y:-14.5, width:38, height:2, rx:1, fill:col("c1")}, g);
-  texte(g, l1, 0, -2, 11, "Poppins", 800, col("c1"));
-  texte(g, l2, 0, 12, 11, "Poppins", 800, col("c1"));
+  const g = el("g", {}, p), A = acc();
+  el("rect", {x:-23, y:-21.5, width:46, height:43, rx:5, fill:col("c1")}, g);
+  el("rect", {x:-22.2, y:-20.7, width:44.4, height:41.4, rx:4.3, fill:"none", stroke:A, "stroke-width":1.2}, g);
+  [-11.5, 11.5].forEach(x => el("rect", {x:x-3.7, y:-28.7, width:7.4, height:13.4, rx:3.7, fill:col("c1")}, g));
+  [-11.5, 11.5].forEach(x => el("rect", {x:x-2.5, y:-27.5, width:5, height:11, rx:2.5, fill:A}, g));
+  el("rect", {x:-19, y:-14.5, width:38, height:2, rx:1, fill:A}, g);
+  texte(g, l1, 0, -2, 11, "Poppins", 800, A);
+  texte(g, l2, 0, 12, 11, "Poppins", 800, A);
   return g;
 }
 function reveil(p, h) {
-  const g = el("g", {}, p);
+  const g = el("g", {}, p), A = acc();
   [-0.72, 0.72].forEach(a => el("circle", {cx:17*Math.sin(a), cy:-17*Math.cos(a), r:7, fill:col("c1")}, g));
   [-11.5, 11.5].forEach(x => el("rect", {x:x-2.5, y:15, width:5, height:9, rx:2, fill:col("c1")}, g));
   el("circle", {r:20, fill:col("c1")}, g);
-  el("circle", {r:18.1, fill:"none", stroke:col("c3"), "stroke-width":1.4}, g);
-  texte(g, h, 0, -2, 10, "Poppins", 800, col("c3"));
-  el("path", {d: coeurPath(.55), transform:"translate(0,9.5)", fill:col("c3")}, g);
+  el("circle", {r:18.1, fill:"none", stroke:A, "stroke-width":1.4}, g);
+  texte(g, h, 0, -2, 10, "Poppins", 800, A);
+  el("path", {d: coeurPath(.55), transform:"translate(0,9.5)", fill:A}, g);
   return g;
 }
 function poids(p, s) {
   const g = el("g", {}, p);
-  el("rect", {x:-19, y:-19, width:38, height:38, rx:5, fill:col("c3")}, g);
+  el("rect", {x:-19, y:-19, width:38, height:38, rx:5, fill:acc()}, g);
   el("path", {d: DESSINS.pieds, fill:col("c1"), transform:"translate(0,-4)"}, g);
   texte(g, s, 0, 11.5, 7.2, "Poppins", 800, col("c1"));
   return g;
 }
 function regle(p, s, L) {
   const g = el("g", {}, p);
-  el("rect", {x:-L/2, y:-7, width:L, height:14, rx:2.5, fill:col("c1")}, g);
+  el("rect", {x:-L/2, y:-7, width:L, height:14, rx:2.5, fill:acc()}, g);
   const n = Math.floor((L - 8) / 4.5) + 1, x0 = -(n - 1) * 4.5 / 2 - .5;
-  for (let i = 0; i < n; i++) el("rect", {x:x0 + i*4.5, y:-5.8, width:1, height:i % 2 ? 3.3 : 5.3, fill:col("c3")}, g);
-  texte(g, s, 0, 3, 5.6, "Poppins", 800, col("c3"));
+  for (let i = 0; i < n; i++) el("rect", {x:x0 + i*4.5, y:-5.8, width:1, height:i % 2 ? 3.3 : 5.3, fill:col("c1")}, g);
+  texte(g, s, 0, 3, 5.6, "Poppins", 800, col("c1"));
   return g;
 }
 function deco(p, type, sens) {
